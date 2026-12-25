@@ -1,4 +1,4 @@
-using MassTransit;
+п»їusing MassTransit;
 using NotificationService.Consumers;
 using NotificationService.Services;
 using NotificationService.Services.Interfaces;
@@ -11,7 +11,7 @@ string Required(string key)
     var value = builder.Configuration[key];
     if (string.IsNullOrWhiteSpace(value))
     {
-        throw new InvalidOperationException($"Не налаштовано параметр {key}.");
+        throw new InvalidOperationException($"РќРµ РЅР°Р»Р°С€С‚РѕРІР°РЅРѕ РїР°СЂР°РјРµС‚СЂ {key}.");
     }
     return value;
 }
@@ -21,7 +21,7 @@ var deliveryKey = Required("EmailChallenge:DeliveryKey");
 
 if (Convert.FromBase64String(deliveryKey).Length != 32)
 {
-    throw new InvalidOperationException("Некоректний ключ шифрування кодів.");
+    throw new InvalidOperationException("РќРµРєРѕСЂРµРєС‚РЅРёР№ РєР»СЋС‡ С€РёС„СЂСѓРІР°РЅРЅСЏ РєРѕРґС–РІ.");
 }
 
 Required("Smtp:Host");
@@ -33,7 +33,7 @@ var smtpPort = builder.Configuration.GetValue<int>("Smtp:Port");
 
 if (smtpPort < 1 || smtpPort > 65535)
 {
-    throw new InvalidOperationException("Некоректний порт SMTP.");
+    throw new InvalidOperationException("РќРµРєРѕСЂРµРєС‚РЅРёР№ РїРѕСЂС‚ SMTP.");
 }
 
 // Services

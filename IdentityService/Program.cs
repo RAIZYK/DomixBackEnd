@@ -1,4 +1,4 @@
-using CloudinaryDotNet;
+п»їusing CloudinaryDotNet;
 using IdentityService.Data;
 using IdentityService.DTOs;
 using IdentityService.Models;
@@ -26,7 +26,7 @@ string Required(string key)
     if (string.IsNullOrWhiteSpace(value))
     {
         throw new InvalidOperationException(
-            $"Не налаштовано параметр {key}.");
+            $"РќРµ РЅР°Р»Р°С€С‚РѕРІР°РЅРѕ РїР°СЂР°РјРµС‚СЂ {key}.");
     }
 
     return value;
@@ -80,7 +80,7 @@ builder.Services.AddSingleton<Cloudinary>(_ =>
 var jwtKey = Encoding.UTF8.GetBytes(Required("Jwt:Key"));
 if (jwtKey.Length < 32)
 {
-    throw new InvalidOperationException("JWT-ключ повинен містити щонайменше 32 байти.");
+    throw new InvalidOperationException("JWT-РєР»СЋС‡ РїРѕРІРёРЅРµРЅ РјС–СЃС‚РёС‚Рё С‰РѕРЅР°Р№РјРµРЅС€Рµ 32 Р±Р°Р№С‚Рё.");
 }
 
 builder.Services.AddAuthentication(options =>
@@ -125,7 +125,7 @@ builder.Services.AddAuthentication(options =>
 
             if (!Guid.TryParse(userIdValue, out var userId) || string.IsNullOrWhiteSpace(tokenVersion))
             {
-                context.Fail("Недійсний токен.");
+                context.Fail("РќРµРґС–Р№СЃРЅРёР№ С‚РѕРєРµРЅ.");
                 return;
             }
 
@@ -139,7 +139,7 @@ builder.Services.AddAuthentication(options =>
 
             if (user == null || !user.IsActive || !user.EmailConfirmed || string.IsNullOrWhiteSpace(user.SecurityStamp))
             {
-                context.Fail("Обліковий запис недоступний.");
+                context.Fail("РћР±Р»С–РєРѕРІРёР№ Р·Р°РїРёСЃ РЅРµРґРѕСЃС‚СѓРїРЅРёР№.");
                 return;
             }
 
@@ -149,7 +149,7 @@ builder.Services.AddAuthentication(options =>
 
             if (!string.Equals(currentVersion, tokenVersion, StringComparison.Ordinal))
             {
-                context.Fail("Токен більше не дійсний.");
+                context.Fail("РўРѕРєРµРЅ Р±С–Р»СЊС€Рµ РЅРµ РґС–Р№СЃРЅРёР№.");
             }
         },
 
@@ -164,7 +164,7 @@ builder.Services.AddAuthentication(options =>
                 context.Response.Headers["WWW-Authenticate"] = "Bearer";
 
                 await context.Response.WriteAsJsonAsync(
-                    new MessageResponse("Потрібна авторизація або токен недійсний."),
+                    new MessageResponse("РџРѕС‚СЂС–Р±РЅР° Р°РІС‚РѕСЂРёР·Р°С†С–СЏ Р°Р±Рѕ С‚РѕРєРµРЅ РЅРµРґС–Р№СЃРЅРёР№."),
                     context.HttpContext.RequestAborted);
             }
         },
@@ -174,7 +174,7 @@ builder.Services.AddAuthentication(options =>
             context.Response.StatusCode = StatusCodes.Status403Forbidden;
 
             await context.Response.WriteAsJsonAsync(
-                new MessageResponse("Недостатньо прав для виконання цієї дії."),
+                new MessageResponse("РќРµРґРѕСЃС‚Р°С‚РЅСЊРѕ РїСЂР°РІ РґР»СЏ РІРёРєРѕРЅР°РЅРЅСЏ С†С–С”С— РґС–С—."),
                 context.HttpContext.RequestAborted);
         }
     };
@@ -220,7 +220,7 @@ builder.Services.AddRateLimiter(options =>
     options.OnRejected = async (context, cancellationToken) =>
     {
         await context.HttpContext.Response.WriteAsJsonAsync(
-            new MessageResponse("Забагато запитів. Спробуйте пізніше."), cancellationToken);
+            new MessageResponse("Р—Р°Р±Р°РіР°С‚Рѕ Р·Р°РїРёС‚С–РІ. РЎРїСЂРѕР±СѓР№С‚Рµ РїС–Р·РЅС–С€Рµ."), cancellationToken);
     };
 });
 
@@ -258,15 +258,15 @@ builder.Services.AddControllers(options =>
 
     var messages = options.ModelBindingMessageProvider;
 
-    messages.SetMissingRequestBodyRequiredValueAccessor(() => "Тіло запиту є обов'язковим.");
+    messages.SetMissingRequestBodyRequiredValueAccessor(() => "РўС–Р»Рѕ Р·Р°РїРёС‚Сѓ С” РѕР±РѕРІ'СЏР·РєРѕРІРёРј.");
 
-    messages.SetAttemptedValueIsInvalidAccessor((_, _) => "Некоректне значення.");
+    messages.SetAttemptedValueIsInvalidAccessor((_, _) => "РќРµРєРѕСЂРµРєС‚РЅРµ Р·РЅР°С‡РµРЅРЅСЏ.");
 
-    messages.SetNonPropertyAttemptedValueIsInvalidAccessor(_ => "Некоректне значення.");
+    messages.SetNonPropertyAttemptedValueIsInvalidAccessor(_ => "РќРµРєРѕСЂРµРєС‚РЅРµ Р·РЅР°С‡РµРЅРЅСЏ.");
 
-    messages.SetValueMustNotBeNullAccessor(_ => "Значення є обов'язковим.");
+    messages.SetValueMustNotBeNullAccessor(_ => "Р—РЅР°С‡РµРЅРЅСЏ С” РѕР±РѕРІ'СЏР·РєРѕРІРёРј.");
 
-    messages.SetValueMustBeANumberAccessor(_ => "Значення має бути числом.");
+    messages.SetValueMustBeANumberAccessor(_ => "Р—РЅР°С‡РµРЅРЅСЏ РјР°С” Р±СѓС‚Рё С‡РёСЃР»РѕРј.");
 })
 .ConfigureApiBehaviorOptions(options =>
 {
@@ -282,13 +282,13 @@ builder.Services.AddControllers(options =>
                     error.Exception != null ||
                     x.Key.StartsWith("$") ||
                     string.IsNullOrWhiteSpace(error.ErrorMessage)
-                        ? "Некоректне значення або формат даних."
+                        ? "РќРµРєРѕСЂРµРєС‚РЅРµ Р·РЅР°С‡РµРЅРЅСЏ Р°Р±Рѕ С„РѕСЂРјР°С‚ РґР°РЅРёС…."
                         : error.ErrorMessage
                 ).ToArray());
 
         return new BadRequestObjectResult(new
         {
-            message = "Перевірте введені дані.",
+            message = "РџРµСЂРµРІС–СЂС‚Рµ РІРІРµРґРµРЅС– РґР°РЅС–.",
             errors
         });
     };
@@ -308,7 +308,7 @@ builder.Services.AddSwaggerGen(options =>
     options.AddSecurityDefinition("Bearer",
         new OpenApiSecurityScheme
         {
-            Description = "Введіть JWT-токен",
+            Description = "Р’РІРµРґС–С‚СЊ JWT-С‚РѕРєРµРЅ",
             Name = "Authorization",
             In = ParameterLocation.Header,
             Type = SecuritySchemeType.Http,
@@ -358,7 +358,7 @@ app.MapControllers();
 // Health Check
 app.MapGet("/health", () => Results.Ok(new
 {
-    status = "Сервіс працює"
+    status = "РЎРµСЂРІС–СЃ РїСЂР°С†СЋС”"
 }))
 .AllowAnonymous();
 
