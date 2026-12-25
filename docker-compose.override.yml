@@ -1,0 +1,8 @@
+services:
+  identityservice:
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+
+  notificationservice:
+    environment:
+      DOTNET_ENVIRONMENT: Development

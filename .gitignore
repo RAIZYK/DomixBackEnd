@@ -1,0 +1,10 @@
+.env
+.env.*
+secrets.json
+
+.vs/
+**/bin/
+**/obj/
+
+*.user
+*.suo

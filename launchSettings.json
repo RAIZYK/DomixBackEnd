@@ -1,0 +1,14 @@
+{
+  "profiles": {
+    "Docker Compose": {
+      "commandName": "DockerCompose",
+      "composeLaunchAction": "None",
+      "serviceActions": {
+        "identityservice": "StartWithoutDebugging",
+        "notificationservice": "StartWithoutDebugging",
+        "sqlserver": "StartWithoutDebugging",
+        "rabbitmq": "StartWithoutDebugging"
+      }
+    }
+  }
+}

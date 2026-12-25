@@ -1,0 +1,97 @@
+services:
+  identityservice:
+    container_name: identity-service
+    build:
+      context: .
+      dockerfile: IdentityService/Dockerfile
+    ports:
+      - "127.0.0.1:5001:8080"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_URLS: "http://+:8080"
+
+      ConnectionStrings__DefaultConnection: "Server=sqlserver,1433;Database=IdentityDb;User Id=sa;Password=${MSSQL_SA_PASSWORD:?Required};TrustServerCertificate=True"
+
+      RabbitMQ__Host: rabbitmq
+      RabbitMQ__Username: domix
+      RabbitMQ__Password: "${RABBITMQ_PASSWORD:?Required}"
+
+      Jwt__Key: "${JWT_KEY:?Required}"
+
+      EmailChallenge__HmacKey: "${EMAIL_HMAC_KEY:?Required}"
+      EmailChallenge__DeliveryKey: "${EMAIL_DELIVERY_KEY:?Required}"
+
+      Cloudinary__CloudName: "${CLOUDINARY_CLOUD_NAME:?Required}"
+      Cloudinary__ApiKey: "${CLOUDINARY_API_KEY:?Required}"
+      Cloudinary__ApiSecret: "${CLOUDINARY_API_SECRET:?Required}"
+
+      Admin__Email: "${ADMIN_EMAIL:?Required}"
+      Admin__Password: "${ADMIN_PASSWORD:?Required}"
+
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+
+  notificationservice:
+    container_name: notification-service
+    build:
+      context: .
+      dockerfile: NotificationService/Dockerfile
+    environment:
+      DOTNET_ENVIRONMENT: Development
+
+      RabbitMQ__Host: rabbitmq
+      RabbitMQ__Username: domix
+      RabbitMQ__Password: "${RABBITMQ_PASSWORD:?Required}"
+
+      EmailChallenge__DeliveryKey: "${EMAIL_DELIVERY_KEY:?Required}"
+
+      Smtp__Username: "${SMTP_USERNAME:?Required}"
+      Smtp__Password: "${SMTP_PASSWORD:?Required}"
+
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: domix-sqlserver
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: Developer
+      MSSQL_SA_PASSWORD: "${MSSQL_SA_PASSWORD:?Required}"
+    ports:
+      - "127.0.0.1:1433:1433"
+    volumes:
+      - sql_data:/var/opt/mssql
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P \"$$MSSQL_SA_PASSWORD\" -C -Q \"SELECT 1\" -b"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 30s
+
+  rabbitmq:
+    image: rabbitmq:4-management
+    container_name: domix-rabbitmq
+    hostname: rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: domix
+      RABBITMQ_DEFAULT_PASS: "${RABBITMQ_PASSWORD:?Required}"
+    ports:
+      - "127.0.0.1:5672:5672"
+      - "127.0.0.1:15672:15672"
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD-SHELL", "rabbitmq-diagnostics -q check_running && rabbitmq-diagnostics -q check_port_connectivity"]
+      interval: 10s
+      timeout: 10s
+      retries: 15
+      start_period: 30s
+
+volumes:
+  sql_data:
+  rabbitmq_data:
